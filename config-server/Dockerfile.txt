@@ -1,0 +1,5 @@
+FROM eclipse-temurin:17-jre-alpine
+WORKDIR /app
+RUN echo "Config server placeholder" > placeholder.txt
+EXPOSE 8888
+CMD ["sh", "-c", "while true; do sleep 30; done"]

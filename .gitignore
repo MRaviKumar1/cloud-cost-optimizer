@@ -1,0 +1,25 @@
+# Maven
+target/
+*.class
+*.jar
+*.war
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.DS_Store
+
+# Env — NEVER commit secrets
+.env
+
+# Docker volumes
+postgres_data/
+
+# Logs
+*.log
+logs/
+
+# Test reports (generated in CI)
+**/surefire-reports/
+**/jacoco/

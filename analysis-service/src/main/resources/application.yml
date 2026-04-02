@@ -1,0 +1,81 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: analysis-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/costoptimizer
+    username: ccouser
+    password: ccopassword
+    hikari:
+      maximum-pool-size: 15
+      minimum-idle: 3
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+  kafka:
+    bootstrap-servers: localhost:9092,127.0.0.1:9092
+    consumer:
+      group-id: analysis-service
+      auto-offset-reset: earliest
+      enable-auto-commit: true
+      max-poll-interval-ms: 3000000
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: redispassword
+      timeout: 5000ms
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 300000  # 5 minutes
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+ai:
+  provider: openai          # switch to 'gemini' for Google
+  api-key: ${AI_API_KEY:your-api-key-here}
+  openai:
+    model: gpt-4o-mini
+  gemini:
+    model: gemini-1.5-flash
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+logging:
+  level:
+    com.costoptimizer: DEBUG
+
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+  datasource:
+    url: jdbc:postgresql://postgres:5432/costoptimizer
+  kafka:
+    bootstrap-servers: kafka:29092
+  data:
+    redis:
+      host: redis
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka/

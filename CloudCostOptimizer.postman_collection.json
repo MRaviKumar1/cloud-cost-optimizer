@@ -1,0 +1,213 @@
+{
+  "info": {
+    "name": "Cloud Cost Optimizer API",
+    "description": "Complete API collection for Cloud Cost Optimizer. Import into Postman and set the base_url variable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url",     "value": "http://localhost:8080" },
+    { "key": "access_token", "value": "" },
+    { "key": "org_id",       "value": "" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Register New Org",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "const res = pm.response.json();",
+              "pm.collectionVariables.set('access_token', res.accessToken);",
+              "pm.collectionVariables.set('org_id', res.orgId);",
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('Has access token', () => pm.expect(res.accessToken).to.exist);"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orgName\": \"My Company\",\n  \"fullName\": \"John Doe\",\n  \"email\": \"john@mycompany.com\",\n  \"password\": \"SecurePass@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "const res = pm.response.json();",
+              "pm.collectionVariables.set('access_token', res.accessToken);",
+              "pm.collectionVariables.set('org_id', res.user?.orgId || '');",
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Has tokens', () => { pm.expect(res.accessToken).to.exist; pm.expect(res.refreshToken).to.exist; });"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@mycompany.com\",\n  \"password\": \"SecurePass@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/api/v1/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Summary",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const res = pm.response.json();",
+              "pm.test('Has spend data', () => pm.expect(res.totalSpendThisMonth).to.exist);"
+            ]}
+          }],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Org-Id",      "value": "{{org_id}}" }
+            ],
+            "url": "{{base_url}}/api/v1/dashboard"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🤖 AI Analysis",
+      "item": [
+        {
+          "name": "Trigger AI Analysis",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Org-Id",      "value": "{{org_id}}" }
+            ],
+            "url": "{{base_url}}/api/v1/analysis/run"
+          }
+        },
+        {
+          "name": "Get Anomalies",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Org-Id",      "value": "{{org_id}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/anomalies?unresolvedOnly=false",
+              "query": [{ "key": "unresolvedOnly", "value": "false" }]
+            }
+          }
+        },
+        {
+          "name": "Get Recommendations",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Org-Id",      "value": "{{org_id}}" }
+            ],
+            "url": "{{base_url}}/api/v1/recommendations"
+          }
+        },
+        {
+          "name": "Get Forecast (30 days)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Org-Id",      "value": "{{org_id}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/forecast?days=30",
+              "query": [{ "key": "days", "value": "30" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔔 Alerts & Budgets",
+      "item": [
+        {
+          "name": "Create Budget Rule",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "url": "{{base_url}}/api/v1/alerts/budgets/{{org_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monthlyLimit\": 5000.00,\n  \"alertAtPct\": 90,\n  \"email\": \"alerts@mycompany.com\",\n  \"slackWebhook\": \"\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "⚙️ Ingestion",
+      "item": [
+        {
+          "name": "Trigger Manual Ingestion",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/api/v1/ingestion/trigger/{{org_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "📋 Reports",
+      "item": [
+        {
+          "name": "Generate Report",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Org-Id",      "value": "{{org_id}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/reports/generate?type=MONTHLY",
+              "query": [{ "key": "type", "value": "MONTHLY" }]
+            }
+          }
+        },
+        {
+          "name": "List Reports",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "X-Org-Id",      "value": "{{org_id}}" }
+            ],
+            "url": "{{base_url}}/api/v1/reports"
+          }
+        }
+      ]
+    }
+  ]
+}
